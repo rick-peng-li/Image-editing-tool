@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Image Editor Toolkit</title>
+  </head>
+  <body>
+    <div id="app">
+      <div class="editor-area" id="editor-area">
+        <canvas id="canvas"></canvas>
+        <div class="upload-overlay" id="upload-overlay">
+          <div class="upload-box">
+            <p>拖拽图片到此处 或 点击上传</p>
+            <input type="file" id="file-input" accept="image/*" hidden />
+          </div>
+        </div>
+      </div>
+      <div class="toolbar" id="toolbar">
+        <!-- Buttons will be injected here or hardcoded -->
+        <div class="tools-scroll-container">
+            <div class="tool-group">
+                <button class="tool-btn" data-tool="drag" title="拖动 (Drag)">
+                  <span class="icon">🖐️</span>
+                  <span class="label">拖动</span>
+                </button>
+                <button class="tool-btn" data-tool="zoom-in" title="放大 (Zoom In)">
+                  <span class="icon">🔍</span>
+                  <span class="label">放大</span>
+                </button>
+                <button class="tool-btn" data-tool="zoom-out" title="缩小 (Zoom Out)">
+                  <span class="icon">🔎</span>
+                  <span class="label">缩小</span>
+                </button>
+            </div>
+            <div class="tool-group">
+                <button class="tool-btn" data-tool="undo" title="撤销 (Undo)">
+                  <span class="icon">↩️</span>
+                  <span class="label">撤销</span>
+                </button>
+                <button class="tool-btn" data-tool="redo" title="重做 (Redo)">
+                  <span class="icon">↪️</span>
+                  <span class="label">重做</span>
+                </button>
+                <button class="tool-btn" data-tool="original" title="原图 (Original)">
+                  <span class="icon">👁️</span>
+                  <span class="label">原图</span>
+                </button>
+            </div>
+            <div class="tool-group">
+                <button class="tool-btn" data-tool="rotate-right" title="右旋 (Rotate R)">
+                  <span class="icon">↻</span>
+                  <span class="label">右旋</span>
+                </button>
+                <button class="tool-btn" data-tool="rotate-left" title="左旋 (Rotate L)">
+                  <span class="icon">↺</span>
+                  <span class="label">左旋</span>
+                </button>
+            </div>
+            <div class="tool-group">
+                <button class="tool-btn" data-tool="text" title="文字 (Text)">
+                  <span class="icon">T</span>
+                  <span class="label">文字</span>
+                </button>
+                <button class="tool-btn" data-tool="brush" title="画笔 (Brush)">
+                  <span class="icon">🖌️</span>
+                  <span class="label">画笔</span>
+                </button>
+                <button class="tool-btn" data-tool="line" title="直线 (Line)">
+                  <span class="icon">📏</span>
+                  <span class="label">直线</span>
+                </button>
+                <button class="tool-btn" data-tool="rect" title="矩形 (Rect)">
+                  <span class="icon">⬜</span>
+                  <span class="label">矩形</span>
+                </button>
+                <button class="tool-btn" data-tool="circle" title="圆形 (Circle)">
+                  <span class="icon">⭕</span>
+                  <span class="label">圆形</span>
+                </button>
+            </div>
+            <div class="tool-group colors">
+                <button class="tool-btn color-btn" data-color="#FF0000" title="红色">
+                    <span class="icon" style="background-color: #FF0000; width: 24px; height: 24px; border-radius: 4px; border: 2px solid #ddd;"></span>
+                    <span class="label">红色</span>
+                </button>
+                <button class="tool-btn color-btn" data-color="#FFFF00" title="黄色">
+                    <span class="icon" style="background-color: #FFFF00; width: 24px; height: 24px; border-radius: 4px; border: 2px solid #ddd;"></span>
+                    <span class="label">黄色</span>
+                </button>
+                <button class="tool-btn color-btn" data-color="#0000FF" title="蓝色">
+                    <span class="icon" style="background-color: #0000FF; width: 24px; height: 24px; border-radius: 4px; border: 2px solid #ddd;"></span>
+                    <span class="label">蓝色</span>
+                </button>
+                <button class="tool-btn color-btn" data-color="#008000" title="绿色">
+                    <span class="icon" style="background-color: #008000; width: 24px; height: 24px; border-radius: 4px; border: 2px solid #ddd;"></span>
+                    <span class="label">绿色</span>
+                </button>
+            </div>
+            <div class="tool-group">
+                 <button class="tool-btn action-save" id="save-btn" title="保存 (Save)">
+                   <span class="icon">💾</span>
+                   <span class="label">保存</span>
+                 </button>
+                 <button class="tool-btn action-secondary" data-tool="reset-view" title="重置视图 (Reset)">
+                   <span class="icon">♻️</span>
+                   <span class="label">重置视图</span>
+                 </button>
+                 <button class="tool-btn action-secondary" data-tool="clear-all" title="清空标注 (Clear)">
+                   <span class="icon">🧹</span>
+                   <span class="label">清空标注</span>
+                 </button>
+                 <button class="tool-btn action-secondary" data-tool="reupload" title="重新上传 (Reupload)">
+                   <span class="icon">📤</span>
+                   <span class="label">重新上传</span>
+                 </button>
+            </div>
+        </div>
+        
+        <!-- Contextual Options (Hidden by default, shown when tool active) -->
+        <div class="tool-options" id="tool-options">
+            <!-- Dynamic options injected here -->
+            <span id="current-tool-info">Ready</span>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

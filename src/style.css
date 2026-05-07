@@ -1,0 +1,399 @@
+:root {
+  --bg-color: #1e1e1e;
+  --toolbar-bg: #2d2d2d;
+  --text-color: #ffffff;
+  --accent-color: #3498db;
+  --border-color: #3e3e3e;
+  --hover-color: #404040;
+  --active-color: #505050;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+}
+
+/* Editor Area (70%) */
+.editor-area {
+  flex: 7; /* 70% roughly */
+  background-color: #121212;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-image: 
+    linear-gradient(45deg, #1a1a1a 25%, transparent 25%), 
+    linear-gradient(-45deg, #1a1a1a 25%, transparent 25%), 
+    linear-gradient(45deg, transparent 75%, #1a1a1a 75%), 
+    linear-gradient(-45deg, transparent 75%, #1a1a1a 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+}
+
+canvas {
+  box-shadow: 0 0 20px rgba(0,0,0,0.5);
+  max-width: 100%;
+  max-height: 100%;
+  cursor: crosshair;
+}
+
+canvas.cursor-grab {
+  cursor: grab;
+}
+
+canvas.cursor-grabbing {
+  cursor: grabbing;
+}
+
+.upload-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: rgba(0,0,0,0.7);
+  z-index: 10;
+  transition: opacity 0.3s;
+}
+
+.upload-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.upload-box {
+  border: 2px dashed var(--accent-color);
+  padding: 40px;
+  border-radius: 10px;
+  text-align: center;
+  color: var(--text-color);
+  cursor: pointer;
+  background: rgba(52, 152, 219, 0.1);
+  transition: background 0.3s;
+}
+
+.upload-box:hover {
+  background: rgba(52, 152, 219, 0.2);
+}
+
+/* Toolbar (30%) */
+.toolbar {
+  flex: 3; /* 30% roughly */
+  background-color: var(--toolbar-bg);
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  padding: 8px; /* Reduced padding */
+  min-height: 0; /* Enable scrolling if needed */
+}
+
+.tools-scroll-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center; /* Center to look balanced */
+  align-items: center;
+  align-content: center; /* Prevent excessive vertical spacing when wrapping */
+  gap: 6px; /* Reduced gap */
+  padding: 5px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.tool-group {
+  display: flex;
+  gap: 4px; /* Reduced group gap */
+  background: rgba(255,255,255,0.05);
+  padding: 4px; /* Reduced padding */
+  border-radius: 8px;
+  align-items: center;
+}
+
+.tool-btn {
+  min-width: 68px; /* Slightly reduced width */
+  height: 60px; /* Reduced height */
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: linear-gradient(180deg, #2a2a2a 0%, #1f1f1f 100%);
+  color: var(--text-color);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2px; /* Reduced gap */
+  font-size: 1.1rem; /* Slightly smaller font */
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease;
+  outline: none;
+}
+
+/* Compact mode for when screen height/width forces 3 rows or on smaller desktops */
+@media (max-width: 1200px) {
+    .tool-btn {
+        min-width: 56px;
+        height: 52px;
+        font-size: 1rem;
+    }
+    .tool-btn .icon {
+        font-size: 1.1rem;
+    }
+    .tool-btn .label {
+        font-size: 0.65rem;
+    }
+    .tool-group {
+        gap: 4px;
+        padding: 4px;
+    }
+    .tools-scroll-container {
+        gap: 6px;
+    }
+}
+
+/* Even more compact if needed */
+@media (max-width: 900px) and (min-width: 769px) {
+    .tool-btn {
+        min-width: 48px;
+        height: 48px;
+    }
+    .tool-btn .label {
+        display: none; /* Hide label on very tight screens to fit more */
+    }
+    .tool-btn .icon {
+        font-size: 1.4rem;
+    }
+}
+
+.tool-btn:hover {
+  background-color: var(--hover-color);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.tool-btn.active {
+  background-color: var(--accent-color);
+  border-color: var(--accent-color);
+  color: white;
+}
+
+.tool-btn .icon {
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.tool-btn .label {
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+
+.action-save {
+  width: auto;
+  padding: 0 16px;
+  background-color: #2ecc71;
+  border-color: #27ae60;
+  font-weight: bold;
+}
+
+.action-save:hover {
+  background-color: #27ae60;
+}
+
+.action-secondary {
+  width: auto;
+  padding: 0 12px;
+  background-color: #3b3b3b;
+  border-color: #555;
+}
+
+.action-secondary:hover {
+  background-color: #4a4a4a;
+}
+
+.tool-group.colors {
+  background: none;
+  border: 1px solid var(--border-color);
+  background: rgba(0,0,0,0.2);
+  gap: 12px;
+  justify-content: center;
+}
+
+/* Color Buttons now use .tool-btn base class */
+.color-btn .icon {
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+
+.color-btn.active .icon {
+  border-color: #fff;
+  box-shadow: 0 0 5px rgba(255,255,255,0.8);
+}
+
+.tool-options {
+  min-height: 40px; /* Allow growth */
+  height: auto;
+  display: flex;
+  flex-wrap: wrap; /* Allow wrapping */
+  align-items: center;
+  justify-content: center;
+  border-top: 1px solid var(--border-color);
+  padding: 8px 12px;
+  font-size: 0.9rem;
+  color: #aaa;
+  gap: 12px 20px; /* Gap between wrapped items */
+  background-color: var(--toolbar-bg);
+}
+
+.option-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.option-label {
+  color: #ddd;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.option-select {
+  background-color: #3e3e3e;
+  color: #fff;
+  border: 1px solid #555;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 0.85rem;
+  outline: none;
+  cursor: pointer;
+}
+
+.option-select:hover {
+  background-color: #4a4a4a;
+  border-color: #666;
+}
+
+.option-select:focus {
+  border-color: var(--accent-color);
+}
+
+.option-slider {
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.option-checkbox {
+  cursor: pointer;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent-color);
+}
+
+/* Tooltips & Modals */
+.input-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--toolbar-bg);
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.input-modal input {
+  padding: 8px;
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-color);
+  color: white;
+}
+
+.input-modal button {
+  padding: 8px;
+  background: var(--accent-color);
+  border: none;
+  color: white;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .tools-scroll-container {
+    display: grid;
+    grid-template-rows: repeat(2, auto);
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    justify-content: flex-start;
+    align-content: center; /* Center vertically */
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: 8px; /* Gap between buttons/rows */
+    row-gap: 12px; /* Slightly larger gap between rows for better touch targets */
+    padding: 0 10px; /* Horizontal padding */
+    height: 100%; /* Ensure full height usage */
+    
+    /* Ensure nice scrolling behavior */
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  .tool-group {
+      margin-right: 4px;
+      /* Ensure groups don't break internally */
+      flex-shrink: 0;
+  }
+  
+  .tool-btn {
+    min-width: 64px; /* Restore slightly larger width for touch */
+    height: 54px;
+    font-size: 1rem;
+  }
+  
+  .editor-area {
+    flex: 6; /* Mobile might need more space for canvas */
+  }
+  
+  .toolbar {
+    flex: 4;
+    padding: 4px 0; /* Minimize vertical padding on container to let grid handle it */
+  }
+
+  .tool-options {
+    padding: 6px 10px;
+    gap: 8px 15px;
+    justify-content: flex-start; /* Align left on mobile usually looks better if wrapping */
+  }
+  
+  .option-label {
+      font-size: 0.8rem;
+  }
+  
+  .option-select {
+      font-size: 0.8rem;
+      padding: 3px 6px;
+  }
+}
